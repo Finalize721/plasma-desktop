@@ -151,6 +151,10 @@ KCMUtils.SimpleKCM {
                     "value": TaskManager.TasksModel.SortActivity,
                 },
                 {
+                    "text": i18nc("@item:inlistbox sort tasks in grouped task", "By last activation"),
+                    "value": TaskManager.TasksModel.SortLastActivated,
+                },
+                {
                     "text": i18nc("@item:inlistbox sort tasks in grouped task", "By horizontal window position"),
                     "value": TaskManager.TasksModel.SortWindowPositionHorizontal,
                 },
