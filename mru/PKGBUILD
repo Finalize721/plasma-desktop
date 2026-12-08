@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+pkgname=plasma-mru-taskmanager
+pkgver=6.8.4
+pkgrel=1
+pkgdesc='Independent KDE Plasma task manager with most recently activated window sorting'
+arch=('x86_64')
+url='https://github.com/Finalize721/plasma-desktop'
+license=('GPL-2.0-or-later')
+depends=('plasma-desktop' 'plasma-workspace' 'libplasma' 'plasma-activities' 'plasma-activities-stats' 'libksysguard' 'qt6-base' 'qt6-declarative' 'kcoreaddons' 'kconfig' 'kglobalaccel' 'ki18n' 'kio' 'knotifications' 'kxmlgui' 'kservice' 'kwindowsystem')
+makedepends=('cmake' 'ninja' 'extra-cmake-modules')
+options=('!debug')
+
+build() {
+    local installed
+    installed=$(plasmashell --version)
+    if [[ "$installed" != "plasmashell $pkgver" ]]; then
+        printf 'Expected Plasma %s; found %s. Use a matching source branch.\n' "$pkgver" "$installed" >&2
+        return 1
+    fi
+    cmake -S "$startdir" -B "$srcdir/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DKDE_INSTALL_USE_QT_SYS_PATHS=ON \
+        -DBUILD_TESTING=OFF
+    cmake --build "$srcdir/build" --parallel "${MRU_JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+    test -f "$pkgdir/usr/lib/qt6/plugins/plasma/applets/org.kde.plasma.mrutaskmanager.so"
+    if [[ -e "$pkgdir/usr/lib/qt6/plugins/plasma/applets/org.kde.plasma.taskmanager.so" ]]; then
+        echo 'Refusing to package the original task manager.' >&2
+        return 1
+    fi
+}
